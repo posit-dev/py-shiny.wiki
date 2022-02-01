@@ -1,4 +1,4 @@
-Currently, it's possible though slightly tricky to deploy on Connect. Neither Connect nor rsconnect-python are specifically designed to host PyShiny apps yet, but due to PyShiny being built as a Starlette extension, you can use the "fastapi" publishing option.
+Currently, it's possible though slightly tricky to deploy on Connect. Neither Connect nor rsconnect-python are specifically designed to host PyShiny apps yet, but due to PyShiny being built as a Starlette extension, you can use the "fastapi" publishing option. This doesn't give us SockJS or reconnecting and may not even have sticky enough load balancing for some features, but it's a start.
 
 A second complication is the fact that our packages are not yet on PyPI. We currently work around this by hosting wheel files on GitHub Pages (see the section on requirements.txt below).
 
