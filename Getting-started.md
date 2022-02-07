@@ -22,12 +22,11 @@ python3 -m pip install -r requirements.txt
 Create an `app.py` file and paste this in:
 
 ```python
-import shiny.ui_toolkit as st
 from shiny import *
 
-ui = st.page_fluid(
-    st.input_slider("n", "N", 0, 100, 20),
-    st.output_text_verbatim("txt", placeholder=True),
+app_ui = ui.page_fluid(
+    ui.input_slider("n", "N", 0, 100, 20),
+    ui.output_text_verbatim("txt", placeholder=True),
 )
 
 
@@ -43,7 +42,7 @@ def server(input: Inputs, output: Outputs, session: Session):
         return f"n*2 is {val}, session id is {session.id}"
 
 
-app = App(ui, server)
+app = App(app_ui, server)
 ```
 
 **Take a moment to really study the above `app.py` code.** If you're already very comfortable with Python and Shiny for R, you can probably guess what's happening here.
