@@ -215,8 +215,3 @@ def _():
 ```
 
 Note that there is no direct translation of `eventReactive()` or `observeEvent()` in Python since `@effect()` can be applied to either `@reactive.calc()` or `@reactive.effect()` in such a way that it removes the need for having them.
-
-
-## Debugging
-
-TODO: `debug=True` in `shiny.App` constructor
