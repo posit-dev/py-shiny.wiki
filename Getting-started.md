@@ -59,7 +59,7 @@ The `--reload` flag means that file changes in the current directory tree will c
 
 ## App basics
 
-Like Shiny for R, Shiny for Python apps are composed of two parts: a `ui` object and a `server` function. These are then combined using a `ShinyApp` object.
+Like Shiny for R, Shiny for Python apps are composed of two parts: a `app_ui` (i.e., `ui`) object and a `server` function. These are then combined using a `ShinyApp` object.
 
 > Δ: In R, the `shinyApp()` isn't assigned to a variable, it just needs to be the last expression on the page. In Python, the `ShinyApp` object needs to be assigned to the `app` variable.
 
@@ -71,13 +71,14 @@ Shiny for Python uses a UI paradigm that's carried over mostly intact from R. It
 
 #### Naming conventions
 
-In R, you say `fluidPage`; in Python, it's `page_fluid`. In R, you say `selectInput`; in Python, it's `input_select`. (The reversing of the order of adjective and noun is something we would do in R as well, if we could start from scratch today.)
+In R, you say `fluidPage`; in Python, it's `ui.page_fluid`. In R, you say `selectInput`; in Python, it's `ui.input_select`. (The reversing of the order of adjective and noun is something we would do in R as well, if we could start from scratch today.)
 
 #### Passing children
 
 Like in R, `htmltools` treat keyword (i.e. named) arguments as attributes:
 
 ```python
+>>> from shiny.ui import *
 >>> a(href="help.html")
 <a href="help.html"></a>
 ```
@@ -85,7 +86,7 @@ Like in R, `htmltools` treat keyword (i.e. named) arguments as attributes:
 And positional (i.e. unnamed) arguments as children:
 
 ```python
->>> span("Hello", strong("world"))
+>>> tags.span("Hello", strong("world"))
 <span>
   Hello
   <strong>world</strong>
@@ -103,19 +104,17 @@ This works, but it's a little awkward that the `href` and `class` are stacked at
 </a>
 ```
 
-And you can imagine how much worse it would be for, say, a call to `panel_tabset` with many lines of code of `panel_tab` children, and then the tabset's own attributes (like `inputId`) appearing only at the very end.
+And you can imagine how much worse it would be for, say, a call to `page_navbar()` (i.e., `navbarPage()`) with many lines of code inside `nav()` (i.e., `tabPanel()`) children, and then the page's keyword arguments (e.g., `title`) appearing only at the very end.
 
-As a workaround, there's a second way to pass children: use the `children` keyword argument.
+As a workaround, there's a second way to place attributes before children: provide a dictionary of attributes to the positional arguments of a HTML tag-like function.
 
 ```python
-a(href = "help.html", children = [
-  span(class_ = "help-text", children = [
+a({"href": "help.html"},
+  span({"class": "help-text"},
     "Learn more"
-  ])
-])
+  )
+)
 ```
-
-It's sufficiently clunky that I'd personally reserve it for cases where the children are multiline and there are (other) keyword arguments.
 
 ## Server logic
 
@@ -140,21 +139,21 @@ input[input_name]()  # equivalent to input["x"]()
 
 #### Defining outputs
 
-Define a no-arg function whose name matches a corresponding `outputId` in the UI. Then apply a render decorator and the `@session.output` decorator.
+Define a no-arg function whose name matches a corresponding `outputId` in the UI. Then apply a render decorator and the `@output()` decorator.
 
 ```python
-@session.output()
+@output()
 @render_plot()
 def plot1():
     np.random.seed(19680801)
     x = 100 + 15 * np.random.randn(437)
 
     fig, ax = plt.subplots()
-    ax.hist(x, session.input["n"], density=True)
+    ax.hist(x, input.n(), density=True)
     return fig
 ```
 
-(Note: The order of the decorators is important! We need the `session.output()` to be applied last, and in Python, decorators are applied from the bottom up.)
+(Note: The order of the decorators is important! We need the `output()` to be applied last, and in Python, decorators are applied from the bottom up.)
 
 This is equivalent to this R code:
 
@@ -166,15 +165,57 @@ output$plot1 <- renderPlot({
 
 #### Creating reactive expressions
 
-Reactive expressions are created by defining (no-arg) functions, and adding the `@reactive` decorator.
+Reactive expressions (i.e., `shiny::reactive()`) are created by defining (no-arg) functions, and adding the `@reactive.calc` decorator.
 
 ```python
-@reactive()
-def foo:
-    return input["x"] + 1
+@reactive.calc()
+def foo():
+    return input.x() + 1
 ```
 
 You access the value of this `foo` reactive by calling it like a function: `foo()`.
+
+#### Creating observers
+
+Observers (i.e., `shiny::observe()`) are created by defining (no-arg) functions, and adding the `@reactive.effect` decorator.
+
+```python
+@reactive.effect()
+def _():
+    print(input.x() + 1)
+```
+
+#### Reactive values and isolation
+
+A reactive value (i.e., `shiny::reactiveVal()`) is initialized with `reactive.value()`:
+
+```python
+x_plus_1 = reactive.value()
+```
+
+And similar to `shiny::isolate()`, `with isolate()` can be used to read/update reactive values without invalidating downstream reactivity.
+
+```python
+@reactive.effect()
+def _():
+    x = input.x()
+    with isolate():
+       x_plus_1(x + 1)
+```
+
+#### Events
+
+To delay the execution of a reactive expression until a certain event occurs (i.e., `shiny::bindEvent()` in R), add the `@event` decorator and provide to it a callable function. 
+
+```python
+@reactive.effect()
+@event(input.btn)
+def _():
+    print("input_action_button('btn') value: ",  str(input.btn()))
+```
+
+Note that there is no direct translation of `eventReactive()` or `observeEvent()` in Python since `@effect()` can be applied to either `@reactive.calc()` or `@reactive.effect()` in such a way that it removes the need for having them.
+
 
 ## Debugging
 
