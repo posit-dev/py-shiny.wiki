@@ -177,3 +177,6 @@ def foo:
 
 You access the value of this `foo` reactive by calling it like a function: `foo()`.
 
+## Debugging
+
+TODO: `debug=True` in `shiny.App` constructor
