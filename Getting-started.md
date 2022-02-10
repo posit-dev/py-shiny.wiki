@@ -8,11 +8,19 @@ It is only intended to get you writing basic Shiny apps; our current goal is to 
 
 ## Prerequisites
 
-If you are a venv/virtualenv type of person, feel free to create/activate one before you proceed.
+If you are a venv/virtualenv type of person, feel free to create/activate one before you proceed:
+
+```sh
+# Create the virtual environment
+python3 -m venv shiny-venv
+
+# Activate the virtual environment
+source shiny-venv/bin/activate
+```
 
 You'll need the `shiny` and `htmltools` packages, which are not yet on PyPI. Currently, the easiest way to install is to run the following in a new directory (which will also house your `app.py`):
 
-```
+```sh
 curl https://rstudio.github.io/prism/requirements.txt > requirements.txt
 python3 -m pip install -r requirements.txt
 ```
